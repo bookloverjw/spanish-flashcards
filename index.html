@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1f6feb">
+<title>Spanish Flashcards</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface-2: #21252f;
+    --border: #2c313d;
+    --text: #e6e9ef;
+    --muted: #9aa3b2;
+    --accent: #3b82f6;
+    --accent-d: #2563eb;
+    --green: #22c55e;
+    --green-d: #16a34a;
+    --amber: #f59e0b;
+    --amber-d: #d97706;
+    --red: #ef4444;
+    --red-d: #dc2626;
+    --radius: 14px;
+    --shadow: 0 6px 24px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef1f7;
+      --border: #dce1ea;
+      --text: #1a1f2b;
+      --muted: #5b6472;
+      --shadow: 0 6px 24px rgba(20,30,60,.12);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 760px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 0 16px 90px; }
+  header.bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 4px 12px; position: sticky; top: 0; background: var(--bg); z-index: 20;
+  }
+  header.bar h1 { font-size: 19px; margin: 0; letter-spacing: -.2px; display: flex; align-items: center; gap: 8px; }
+  .logo { width: 26px; height: 26px; border-radius: 7px; background: linear-gradient(135deg,var(--accent),#8b5cf6); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  .btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 7px; transition: filter .12s, transform .04s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.primary { background: var(--accent); border-color: var(--accent-d); color: #fff; }
+  .btn.ghost { background: transparent; }
+  .btn.sm { padding: 7px 10px; font-size: 13px; }
+  .btn.icon { padding: 8px; border-radius: 9px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 18px;
+  }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .grow { flex: 1; }
+  input, textarea, select {
+    width: 100%; background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font-size: 15px;
+    font-family: inherit; resize: vertical;
+  }
+  textarea { min-height: 150px; line-height: 1.5; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  label.field { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  .stack > * + * { margin-top: 14px; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+  .hidden { display: none !important; }
+
+  /* nav */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface);
+    border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 30;
+  }
+  nav.tabs button {
+    background: none; color: var(--muted); display: flex; flex-direction: column; align-items: center;
+    gap: 3px; font-size: 11px; font-weight: 600; padding: 4px 14px; border-radius: 10px;
+  }
+  nav.tabs button .ic { font-size: 20px; line-height: 1; }
+  nav.tabs button.active { color: var(--accent); }
+
+  /* deck list */
+  .deck {
+    display: flex; align-items: center; gap: 14px; padding: 15px 16px; cursor: pointer;
+  }
+  .deck + .deck { border-top: 1px solid var(--border); }
+  .deck .name { font-weight: 600; font-size: 16px; }
+  .deck .counts { display: flex; gap: 6px; margin-top: 4px; }
+  .count { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .count.new { background: rgba(59,130,246,.16); color: #60a5fa; }
+  .count.due { background: rgba(34,197,94,.16); color: #4ade80; }
+  .count.zero { background: var(--surface-2); color: var(--muted); }
+  .deck .chev { color: var(--muted); font-size: 20px; }
+
+  /* study */
+  .study-wrap { display: flex; flex-direction: column; min-height: 70vh; }
+  .progress { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 4px 0 16px; }
+  .progress > div { height: 100%; background: var(--accent); transition: width .25s; }
+  .flash {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 26px 18px; min-height: 240px; gap: 14px; cursor: pointer; user-select: none;
+  }
+  .flash .tag { font-size: 12px; }
+  .flash .front { font-size: 30px; font-weight: 700; letter-spacing: -.4px; }
+  .flash .divider { width: 60%; height: 1px; background: var(--border); margin: 4px 0; }
+  .flash .back { font-size: 25px; font-weight: 600; color: var(--accent); }
+  .flash .hint { font-size: 14px; color: var(--muted); }
+  .flash .extra { font-size: 14px; color: var(--muted); white-space: pre-wrap; }
+  .grade-btns { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-top: 16px; }
+  .grade-btns button { padding: 13px 4px; border-radius: 11px; color: #fff; font-weight: 700; font-size: 14px; display: flex; flex-direction: column; gap: 2px; align-items: center; border: none; }
+  .grade-btns button small { font-weight: 600; opacity: .85; font-size: 11px; }
+  .g-again { background: var(--red); } .g-again:active { background: var(--red-d); }
+  .g-hard { background: var(--amber); } .g-hard:active { background: var(--amber-d); }
+  .g-good { background: var(--green); } .g-good:active { background: var(--green-d); }
+  .g-easy { background: var(--accent); } .g-easy:active { background: var(--accent-d); }
+  .reveal-btn { margin-top: 16px; width: 100%; padding: 15px; font-size: 16px; }
+
+  /* browse */
+  .browse-card { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; }
+  .browse-card + .browse-card { border-top: 1px solid var(--border); }
+  .browse-card .bf { font-weight: 600; }
+  .browse-card .bb { color: var(--muted); font-size: 14px; }
+  .browse-card .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+  .empty .big { font-size: 40px; margin-bottom: 10px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .stat .n { font-size: 28px; font-weight: 800; letter-spacing: -.5px; }
+  .stat .l { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .toast {
+    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--bg); padding: 11px 18px; border-radius: 999px; font-size: 14px;
+    font-weight: 600; opacity: 0; transition: .25s; z-index: 50; pointer-events: none; box-shadow: var(--shadow); max-width: 90vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
+  .modal { width: 100%; max-width: 440px; }
+  details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+  code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+  .seg { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; background: none; color: var(--muted); padding: 8px; border-radius: 8px; font-weight: 600; font-size: 13px; }
+  .seg button.active { background: var(--accent); color: #fff; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <h1><span class="logo">🇪🇸</span> <span id="title">Flashcards</span></h1>
+    <div class="row" id="header-actions"></div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="decks" class="active"><span class="ic">🗂️</span>Decks</button>
+  <button data-tab="add"><span class="ic">➕</span>Add</button>
+  <button data-tab="browse"><span class="ic">🔍</span>Browse</button>
+  <button data-tab="stats"><span class="ic">📊</span>Stats</button>
+  <button data-tab="settings"><span class="ic">⚙️</span>Schedule</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Spanish Flashcards — single-file SRS app (Anki-style SM-2)
+   All data persists in localStorage under STORE_KEY.
+   ============================================================ */
+"use strict";
+
+const STORE_KEY = "es_flashcards_v1";
+const DAY = 86400000;
+const MIN = 60000;
+const DEFAULT_NEW_PER_DAY = 20;   // fallback cap on brand-new cards / deck / day
+const SESSION_REQUEUE_MAX = 30;   // mins: any card next-due within this stays in the session
+const DEFAULT_HORIZON_DAYS = 2;   // default retention window for new decks
+
+/* ---------- storage ---------- */
+let DB = load();
+function load() {
+  let db;
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    db = raw ? JSON.parse(raw) : null;
+  } catch (e) {}
+  if (!db) db = { cards: [], meta: { created: Date.now() }, daily: {} };
+  return migrate(db);
+}
+/* migrate older saves forward so existing progress keeps working */
+function migrate(db) {
+  db.daily = db.daily || {};
+  db.decks = db.decks || {};                 // per-deck schedule config
+  db.settings = db.settings || { defaultHorizonDays: DEFAULT_HORIZON_DAYS };
+  db.meta = db.meta || { created: Date.now() };
+  if (db.meta.dirty == null) db.meta.dirty = 0;        // changes since last backup
+  // db.meta.lastBackup stays undefined until the first export
+  if (!db.version) {
+    // v1 stored interval in DAYS with no learning steps -> v2 stores MINUTES + steps
+    for (const c of (db.cards || [])) {
+      c.interval = Math.round((c.interval || 0) * 1440); // days -> minutes
+      c.step = Math.min(c.reps || 0, 3);
+      c.graduated = (c.reps || 0) >= 3;
+      if (c.seen == null) c.seen = c.reps || 0;
+    }
+    db.version = 2;
+  }
+  return db;
+}
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+
+/* === Baked-in starter deck: Spanish 3 cumulative final (auto-loads on a fresh install only) === */
+const SEED = {
+  tag: "spanish3-final-v1",
+  horizonDays: 0.5,            // same-day cram ladder
+  examYMDHM: [2026, 5, 12, 23, 59],  // Fri Jun 12 2026 (month is 0-indexed)
+  tag2: ["spanish3-final"],
+  cards: [
+    ["Past Participles", "-ar verbs: past participle ending?", "-ado", "estudiar → estudiado"],
+    ["Past Participles", "-er / -ir verbs: past participle ending?", "-ido", "comer → comido"],
+    ["Past Participles", "abrir → past participle", "abierto", "irregular — memorize"],
+    ["Past Participles", "decir → past participle", "dicho", "irregular — memorize"],
+    ["Past Participles", "escribir → past participle", "escrito", "irregular — memorize"],
+    ["Past Participles", "hacer → past participle", "hecho", "irregular — memorize"],
+    ["Past Participles", "morir → past participle", "muerto", "irregular — memorize"],
+    ["Past Participles", "poner → past participle", "puesto", "irregular — memorize"],
+    ["Past Participles", "romper → past participle", "roto", "irregular — memorize"],
+    ["Past Participles", "ver → past participle", "visto", "irregular — memorize"],
+    ["Past Participles", "volver → past participle", "vuelto", "irregular — memorize"],
+    ["Past Participles", "cubrir → past participle", "cubierto", "irregular — memorize"],
+    ["Past Participles", "freír → past participle", "frito", "irregular — memorize"],
+    ["Past Participles", "resolver → past participle", "resuelto", "irregular — memorize"],
+    ["Preterite Irregulars", "Endings for U/I/J-stem preterite verbs", "-e, -iste, -o, -imos, -ieron", "no accents on yo / él"],
+    ["Preterite Irregulars", "tener — preterite (yo)", "tuve", "U-stem: tuv-"],
+    ["Preterite Irregulars", "estar — preterite (yo)", "estuve", "U-stem: estuv-"],
+    ["Preterite Irregulars", "poder — preterite (yo)", "pude", "U-stem: pud-"],
+    ["Preterite Irregulars", "poner — preterite (yo)", "puse", "U-stem: pus-"],
+    ["Preterite Irregulars", "saber — preterite (yo)", "supe", "U-stem: sup-"],
+    ["Preterite Irregulars", "hacer — preterite (yo)", "hice", "I-stem: hic- (él = hizo, c→z)"],
+    ["Preterite Irregulars", "querer — preterite (yo)", "quise", "I-stem: quis-"],
+    ["Preterite Irregulars", "venir — preterite (yo)", "vine", "I-stem: vin-"],
+    ["Preterite Irregulars", "decir — preterite (yo)", "dije", "J-stem: dij- (ellos = dijeron)"],
+    ["Preterite Irregulars", "traer — preterite (yo)", "traje", "J-stem: traj- (ellos = trajeron)"],
+    ["Preterite Irregulars", "conducir — preterite (yo)", "conduje", "J-stem: conduj- (ellos = condujeron)"],
+    ["Preterite Irregulars", "ser / ir — preterite (yo)", "fui", "ser & ir are identical: fui, fuiste, fue, fuimos, fueron"],
+    ["Preterite Irregulars", "hacer — preterite (él / ella)", "hizo", "c→z to keep the soft sound"],
+    ["Preterite Irregulars", "J-stem verbs: 3rd-person plural rule", "drop the i → dijeron, trajeron, condujeron", "NOT dijieron"],
+    ["Subjunctive & Conditional Forms", "3-step present subjunctive formation", "1) yo form of present  2) drop the -o  3) add the opposite endings", ""],
+    ["Subjunctive & Conditional Forms", "-ar verbs: subjunctive endings", "-e, -es, -e, -emos, -en", ""],
+    ["Subjunctive & Conditional Forms", "-er / -ir verbs: subjunctive endings", "-a, -as, -a, -amos, -an", ""],
+    ["Subjunctive & Conditional Forms", "tener — present subjunctive (all forms)", "tenga, tengas, tenga, tengamos, tengan", ""],
+    ["Subjunctive & Conditional Forms", "hablar — present subjunctive (all forms)", "hable, hables, hable, hablemos, hablen", ""],
+    ["Subjunctive & Conditional Forms", "DISHES — the 6 fully irregular subjunctive verbs", "Dar→dé, Ir→vaya, Saber→sepa, Haber→haya, Estar→esté, Ser→sea", ""],
+    ["Subjunctive & Conditional Forms", "dar — present subjunctive (yo)", "dé", "irregular (DISHES)"],
+    ["Subjunctive & Conditional Forms", "ir — present subjunctive (yo)", "vaya", "irregular (DISHES)"],
+    ["Subjunctive & Conditional Forms", "saber — present subjunctive (yo)", "sepa", "irregular (DISHES)"],
+    ["Subjunctive & Conditional Forms", "haber — present subjunctive (yo)", "haya", "irregular (DISHES)"],
+    ["Subjunctive & Conditional Forms", "estar — present subjunctive (yo)", "esté", "irregular (DISHES)"],
+    ["Subjunctive & Conditional Forms", "ser — present subjunctive (yo)", "sea", "irregular (DISHES)"],
+    ["Subjunctive & Conditional Forms", "Subjunctive spell-changers: -car / -gar / -zar", "-car: c→qu · -gar: g→gu · -zar: z→c", "preserves the original consonant sound"],
+    ["Subjunctive & Conditional Forms", "buscar — present subjunctive (yo)", "busque", "-car: c→qu"],
+    ["Subjunctive & Conditional Forms", "sacar — present subjunctive (yo)", "saque", "-car: c→qu"],
+    ["Subjunctive & Conditional Forms", "llegar — present subjunctive (yo)", "llegue", "-gar: g→gu"],
+    ["Subjunctive & Conditional Forms", "jugar — present subjunctive (yo)", "juegue", "-gar: g→gu"],
+    ["Subjunctive & Conditional Forms", "empezar — present subjunctive (yo)", "empiece", "-zar: z→c"],
+    ["Subjunctive & Conditional Forms", "cruzar — present subjunctive (yo)", "cruce", "-zar: z→c"],
+    ["Subjunctive & Conditional Forms", "Conditional endings (would do)", "-ía, -ías, -ía, -íamos, -ían", "added to the full infinitive"],
+    ["Subjunctive & Conditional Forms", "tener — conditional (yo)", "tendría", "irregular stem: tendr-"],
+    ["Subjunctive & Conditional Forms", "poner — conditional (yo)", "pondría", "irregular stem: pondr-"],
+    ["Subjunctive & Conditional Forms", "salir — conditional (yo)", "saldría", "irregular stem: saldr-"],
+    ["Subjunctive & Conditional Forms", "venir — conditional (yo)", "vendría", "irregular stem: vendr-"],
+    ["Subjunctive & Conditional Forms", "poder — conditional (yo)", "podría", "irregular stem: podr-"],
+    ["Subjunctive & Conditional Forms", "saber — conditional (yo)", "sabría", "irregular stem: sabr-"],
+    ["Subjunctive & Conditional Forms", "hacer — conditional (yo)", "haría", "irregular stem: har-"],
+    ["Subjunctive & Conditional Forms", "decir — conditional (yo)", "diría", "irregular stem: dir-"],
+    ["Subjunctive & Conditional Forms", "querer — conditional (yo)", "querría", "irregular stem: querr-"],
+    ["Subjunctive & Conditional Forms", "Present perfect (have done) = ?", "haber (present) + past participle", "he, has, ha, hemos, han + participle"],
+    ["Subjunctive & Conditional Forms", "Pluperfect (had done) = ?", "haber (imperfect) + past participle", "había, habías, había, habíamos, habían"],
+    ["Subjunctive & Conditional Forms", "haber — present forms", "he, has, ha, hemos, han", ""],
+    ["Subjunctive & Conditional Forms", "haber — imperfect forms", "había, habías, había, habíamos, habían", ""],
+    ["Preterite vs. Imperfect", "When do you use the PRETERITE?", "Completed actions (clear start/end); sudden interrupting actions; specific bounded duration; a series of completed events", ""],
+    ["Preterite vs. Imperfect", "When do you use the IMPERFECT?", "Habitual/repeated ('used to'); background description / setting the scene; age, time, weather, emotions (ongoing states)", ""],
+    ["Preterite vs. Imperfect", "Preterite trigger words", "ayer, anoche, de repente, una vez, el lunes pasado, hace dos años", ""],
+    ["Preterite vs. Imperfect", "Imperfect trigger words", "siempre, todos los días, generalmente, mientras, de niño, con frecuencia", ""],
+    ["Preterite vs. Imperfect", "conocer — imperfect vs. preterite meaning", "imperfect: knew / was acquainted (conocía) · preterite: met for the first time (conocí)", ""],
+    ["Preterite vs. Imperfect", "saber — imperfect vs. preterite meaning", "imperfect: knew a fact (sabía) · preterite: found out / learned (supe)", ""],
+    ["Preterite vs. Imperfect", "querer — imperfect vs. preterite meaning", "imperfect: wanted (quería) · preterite: tried (quiso); no querer = refused (no quiso)", ""],
+    ["Preterite vs. Imperfect", "poder — imperfect vs. preterite meaning", "imperfect: was able / capable (podía) · preterite: managed to / succeeded (pude)", ""],
+    ["Preterite vs. Imperfect", "Telling time in the past: which tense?", "Imperfect — 'Eran las tres' (ongoing background state)", ""],
+    ["Preterite vs. Imperfect", "De repente, el teléfono ___ . (sonar)", "sonó", "'de repente' = sudden interrupting action → preterite"],
+    ["Preterite vs. Imperfect", "Cuando era niño, ___ al parque todos los días. (ir)", "iba", "'todos los días' = habitual → imperfect"],
+    ["The Subjunctive (WEIRDOS)", "What does WEIRDOS stand for?", "Wishes, Emotions, Impersonal expressions, Recommendations/Requests, Doubt/Denial, Ojalá", ""],
+    ["The Subjunctive (WEIRDOS)", "3 conditions that trigger the subjunctive", "1) two different subjects  2) the connector 'que'  3) a WEIRDOS trigger in the main clause", ""],
+    ["The Subjunctive (WEIRDOS)", "W — Wishes / Wants triggers", "querer que, desear que, preferir que", ""],
+    ["The Subjunctive (WEIRDOS)", "E — Emotions triggers", "alegrarse de que, temer que, sorprender que, gustar que", ""],
+    ["The Subjunctive (WEIRDOS)", "I — Impersonal expression triggers", "es importante que, es posible que, es necesario que, es raro que", ""],
+    ["The Subjunctive (WEIRDOS)", "R — Recommendation / Request triggers", "recomendar que, sugerir que, pedir que, insistir en que, aconsejar que", ""],
+    ["The Subjunctive (WEIRDOS)", "D — Doubt / Denial triggers", "dudar que, no creer que, no es cierto que", ""],
+    ["The Subjunctive (WEIRDOS)", "O — Ojalá", "Ojalá que... — ALWAYS subjunctive (Hopefully / God willing)", ""],
+    ["The Subjunctive (WEIRDOS)", "Same subject in both clauses → use what?", "the Infinitive, NOT the subjunctive (e.g., Yo quiero ir)", ""],
+    ["The Subjunctive (WEIRDOS)", "Flip-flop: 'no creer / dudar' → which mood?", "Subjunctive (uncertainty)", ""],
+    ["The Subjunctive (WEIRDOS)", "Flip-flop: 'creer / es cierto / es evidente / es obvio' → which mood?", "Indicative (certainty / fact)", ""],
+    ["The Subjunctive (WEIRDOS)", "Dudo que él ___ razón. (tener)", "tenga", "doubt → subjunctive"],
+    ["The Subjunctive (WEIRDOS)", "Es evidente que él ___ razón. (tener)", "tiene", "certainty → indicative"],
+    ["Pronouns, Se & Grammar Rules", "IDON'T rule (double object pronoun order)", "Indirect before Direct (I.D.)", ""],
+    ["Pronouns, Se & Grammar Rules", "Indirect object pronouns", "me, te, le, nos, les", ""],
+    ["Pronouns, Se & Grammar Rules", "Direct object pronouns", "lo, la, los, las", ""],
+    ["Pronouns, Se & Grammar Rules", "le / les → se conversion rule", "le/les becomes 'se' before lo/la/los/las (can't say 'le lo') → Se lo doy", ""],
+    ["Pronouns, Se & Grammar Rules", "Where can object pronouns go?", "Before a conjugated verb, OR attached to an infinitive/gerund/affirmative command (Me la va a dar = Va a dármela)", ""],
+    ["Pronouns, Se & Grammar Rules", "Impersonal / passive 'se'", "se + verb (agreeing with the noun), when the doer is unknown/unimportant: Se habla español aquí", ""],
+    ["Pronouns, Se & Grammar Rules", "True passive voice formation", "ser + past participle (agrees in gender/number) + por + agent: El ensayo fue escrito por Manuel", ""],
+    ["Pronouns, Se & Grammar Rules", "Adverbs in -mente", "Add -mente to the feminine form of the adjective (rápido → rápidamente). Chaining two: only the last keeps -mente", ""],
+    ["Pronouns, Se & Grammar Rules", "Feminine nouns with stressed a- / ha-: which article?", "el/un in the singular (el agua, el águila, el hambre, el arma) — but feminine in the plural (las aguas)", ""],
+    ["Pronouns, Se & Grammar Rules", "Greek-root nouns ending in -a: gender?", "Masculine: el mapa, el planeta, el problema, el clima, el día, el poema", ""],
+    ["Pronouns, Se & Grammar Rules", "Feminine nouns ending in -o (exceptions)", "la mano, la foto, la moto, la radio", ""]
+  ]
+};
+
+/* Load the baked-in deck the first time the app is opened with no data.
+   Guarded by a localStorage flag so it never clobbers the user's own cards
+   and never re-seeds after they intentionally clear everything. */
+function seedIfFresh() {
+  try {
+    if (localStorage.getItem("es_flashcards_seed") === SEED.tag) return;
+    if (DB.cards.length > 0) {                 // existing user: mark done, never overwrite
+      localStorage.setItem("es_flashcards_seed", SEED.tag);
+      return;
+    }
+    const exam = new Date(SEED.examYMDHM[0], SEED.examYMDHM[1], SEED.examYMDHM[2],
+                          SEED.examYMDHM[3], SEED.examYMDHM[4]).getTime();
+    for (const [deck, front, back, extra] of SEED.cards) {
+      const c = newCard(deck, front, back, extra);
+      c.tags = SEED.tag2.slice();
+      DB.cards.push(c);
+    }
+    for (const name of [...new Set(SEED.cards.map(r => r[0]))]) {
+      setDeckHorizon(name, SEED.horizonDays);
+      DB.decks[name].examDate = exam;
+    }
+    DB.meta.dirty = 0;
+    DB.meta.lastBackup = Date.now();           // content is safe in the file; don't nag on open
+    localStorage.setItem("es_flashcards_seed", SEED.tag);
+    save();
+  } catch (e) { /* seeding is best-effort — never block the app */ }
+}
+
+/* ---------- per-deck schedule ----------
+   A deck's recurrence is an ordered ladder of "learning steps" (in minutes)
+   plus a cap and a daily new-card limit. Short horizons => minute/hour steps
+   (cram); long horizons => day/week steps with multiplicative growth after the
+   ladder is finished. Everything is derived from one input: how long until the
+   material must be fully retained.
+*/
+function scheduleFromHorizon(days) {
+  const H = 60, D = 1440, W = 10080;
+  if (days <= 0.5) return { steps: [1, 5, 20, 60],        cap: 3*H,  newPerDay: 999, label: "Today" };
+  if (days <= 1)   return { steps: [1, 10, 60, 4*H],      cap: 12*H, newPerDay: 999, label: "By tomorrow" };
+  if (days <= 2)   return { steps: [1, 10, 60, 6*H],      cap: D,    newPerDay: 999, label: "In ~2 days" };
+  if (days <= 4)   return { steps: [5, 30, 3*H, D],       cap: 2*D,  newPerDay: 200, label: "Few days" };
+  if (days <= 7)   return { steps: [10, 60, D, 2*D],      cap: 4*D,  newPerDay: 60,  label: "This week" };
+  if (days <= 14)  return { steps: [10, D, 3*D],          cap: 7*D,  newPerDay: 40,  label: "In 2 weeks" };
+  if (days <= 31)  return { steps: [10, D, 3*D, W],       cap: 16*D, newPerDay: 25,  label: "In a month" };
+  return             { steps: [10, D, 4*D, 10*D],         cap: 180*D, newPerDay: 20, label: "Long-term" };
+}
+function ensureDeckCfg(name) {
+  if (!DB.decks[name]) {
+    const s = scheduleFromHorizon(DB.settings.defaultHorizonDays);
+    DB.decks[name] = { steps: s.steps.slice(), cap: s.cap, newPerDay: s.newPerDay,
+                       examDate: null, label: s.label };
+  }
+  const c = DB.decks[name];
+  if (!c.steps || !c.steps.length) c.steps = [1, 10, 1440];
+  if (!c.cap) c.cap = 180 * 1440;
+  if (!c.newPerDay) c.newPerDay = DEFAULT_NEW_PER_DAY;
+  return c;
+}
+function setDeckHorizon(name, days) {
+  const s = scheduleFromHorizon(days);
+  const cur = ensureDeckCfg(name);
+  cur.steps = s.steps.slice(); cur.cap = s.cap; cur.newPerDay = s.newPerDay;
+  cur.label = s.label; cur.horizonDays = days;
+}
+const HORIZON_CHOICES = [
+  [0.5, "Today — test in hours"],
+  [1,   "By tomorrow"],
+  [2,   "In ~2 days (cram)"],
+  [4,   "In a few days"],
+  [7,   "This week"],
+  [14,  "In 2 weeks"],
+  [31,  "In a month"],
+  [180, "Long-term retention"],
+];
+function horizonSelectHtml(id, selected) {
+  const opts = HORIZON_CHOICES.map(([d, label]) =>
+    `<option value="${d}"${String(selected)===String(d)?" selected":""}>${label}</option>`).join("");
+  return `<select id="${id}">
+    <option value="keep"${selected==null?" selected":""}>Keep current schedule</option>
+    ${opts}</select>`;
+}
+
+/* ---------- helpers ---------- */
+let _id = Date.now();
+function uid() { return (_id++).toString(36) + Math.floor(Math.random()*1e6).toString(36); }
+function todayStr() { const d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function esc(s) { return (s==null?"":String(s)).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function fmtInterval(days) {
+  if (days < 1) return "<1d";
+  if (days < 30) return Math.round(days)+"d";
+  if (days < 365) return Math.round(days/30)+"mo";
+  return (days/365).toFixed(1)+"y";
+}
+/* format a duration given in MINUTES, compactly */
+function fmtMin(m) {
+  if (m < 1) return "<1m";
+  if (m < 60) return Math.round(m)+"m";
+  if (m < 1440) { const h = m/60; return (Number.isInteger(h)?h:h.toFixed(1))+"h"; }
+  const d = m/1440;
+  if (d < 30) return (Number.isInteger(d)?d:d.toFixed(1))+"d";
+  if (d < 365) return Math.round(d/30)+"mo";
+  return (d/365).toFixed(1)+"y";
+}
+/* parse "10m", "6h", "2d", "1w", "3mo" -> minutes */
+function parseDur(s) {
+  const m = String(s).trim().toLowerCase().match(/^([\d.]+)\s*(mo|m|min|h|hr|d|day|days|w|wk|week)?/);
+  if (!m) return null;
+  const n = parseFloat(m[1]); if (isNaN(n)) return null;
+  const u = m[2] || "m";
+  if (u === "mo") return n * 43200;
+  if (u[0] === "h") return n * 60;
+  if (u[0] === "d") return n * 1440;
+  if (u[0] === "w") return n * 10080;
+  return n; // minutes
+}
+function durList(arr) { return (arr || []).map(fmtMin).join(", "); }
+/* local-time YYYY-MM-DD for <input type=date> prefill (avoids UTC off-by-one) */
+function toDateInput(ms) {
+  const d = new Date(ms);
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
+}
+/* compact relative time, e.g. "3h ago", "2d ago" */
+function agoStr(ms) {
+  if (!ms) return "never";
+  const s = (Date.now() - ms) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.round(s/60) + "m ago";
+  if (s < 86400) return Math.round(s/3600) + "h ago";
+  return Math.round(s/86400) + "d ago";
+}
+/* count content changes so the home screen can nudge a backup */
+function markDirty(n) { DB.meta.dirty = (DB.meta.dirty || 0) + (n || 1); }
+
+/* ---------- card model ----------
+   card = { id, deck, front, back, extra, tags[],
+            ef, interval(days), reps, lapses, due(ms), created, seen }
+   A card is "new" if reps===0 && seen===0.
+*/
+function newCard(deck, front, back, extra, tags) {
+  return {
+    id: uid(), deck: deck || "Default",
+    front: front.trim(), back: back.trim(), extra: (extra||"").trim(),
+    tags: tags || [],
+    ef: 2.5, interval: 0, step: 0, graduated: false,
+    reps: 0, lapses: 0,
+    due: Date.now(), created: Date.now(), seen: 0
+  };
+}
+
+function isNew(c) { return (c.seen || 0) === 0; }
+function isDue(c) { return (c.seen || 0) > 0 && c.due <= Date.now(); }
+
+/* Compute the next interval (in MINUTES) for grade q, given a deck's step
+   ladder. Pure: returns {interval, step, graduated} without mutating. */
+function nextState(c, q, cfg) {
+  const steps = cfg.steps, last = steps.length - 1, cap = cfg.cap;
+  let step = c.step || 0, graduated = !!c.graduated, interval = c.interval || 0, ef = c.ef;
+
+  if (q < 3) {                                   // Again — back to the first step
+    return { interval: Math.min(steps[0], cap), step: 0, graduated: false };
+  }
+  if (!graduated) {                              // still climbing the ladder
+    if (q === 3) {                               // Hard — repeat current step
+      step = Math.min(step, last);
+      interval = steps[step];
+    } else if (q === 4) {                         // Good — advance one step
+      step = step + 1;
+      if (step > last) { graduated = true; interval = steps[last]; }
+      else interval = steps[step];
+    } else {                                      // Easy — skip ahead / graduate
+      step = step + 2;
+      if (step > last) { graduated = true; interval = Math.round(steps[last] * 1.5); }
+      else interval = steps[step];
+    }
+  } else {                                        // graduated — multiplicative growth
+    const mult = q === 3 ? Math.max(1.2, ef - 0.15) : q === 4 ? ef : ef * 1.3;
+    interval = Math.round(interval * mult);
+  }
+  return { interval: Math.min(interval, cap), step, graduated };
+}
+
+/* Grade a card. quality: 1=again, 3=hard, 4=good, 5=easy */
+function grade(c, q) {
+  const cfg = ensureDeckCfg(c.deck);
+  c.seen = (c.seen || 0) + 1;
+  if (q < 3 && c.graduated) c.lapses = (c.lapses || 0) + 1;
+
+  const ns = nextState(c, q, cfg);
+  c.interval = ns.interval; c.step = ns.step; c.graduated = ns.graduated;
+  c.ef = Math.max(1.3, c.ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+  c.reps = c.graduated ? Math.max(2, (c.reps || 0) + 1) : c.step;
+
+  let due = Date.now() + c.interval * MIN;
+  if (cfg.examDate) due = Math.min(due, cfg.examDate); // never schedule past the exam
+  c.due = due;
+}
+
+/* preview of next interval for button labels (non-mutating) */
+function previewInterval(c, q) {
+  const cfg = ensureDeckCfg(c.deck);
+  return fmtMin(nextState(c, q, cfg).interval);
+}
+
+/* ---------- deck aggregation ---------- */
+function decks() {
+  const m = new Map();
+  for (const c of DB.cards) {
+    if (!m.has(c.deck)) m.set(c.deck, { name: c.deck, total: 0, due: 0, newAvail: 0 });
+    const d = m.get(c.deck);
+    d.total++;
+    if (isDue(c)) d.due++;
+    if (isNew(c)) d.newAvail++;
+  }
+  // cap new shown by each deck's daily allowance; attach schedule label
+  for (const d of m.values()) {
+    const cfg = ensureDeckCfg(d.name);
+    d.newToday = Math.min(d.newAvail, Math.max(0, cfg.newPerDay - newDoneToday(d.name)));
+    d.label = cfg.label;
+  }
+  return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name));
+}
+function newDoneToday(deck) {
+  const t = todayStr();
+  return (DB.daily[t] && DB.daily[t][deck]) || 0;
+}
+function recordNewDone(deck) {
+  const t = todayStr();
+  DB.daily[t] = DB.daily[t] || {};
+  DB.daily[t][deck] = (DB.daily[t][deck] || 0) + 1;
+}
+
+/* build a study queue for a deck */
+function buildQueue(deck) {
+  const cfg = ensureDeckCfg(deck);
+  const due = DB.cards.filter(c => c.deck === deck && isDue(c));
+  const newCards = DB.cards.filter(c => c.deck === deck && isNew(c));
+  const allowance = Math.max(0, cfg.newPerDay - newDoneToday(deck));
+  const newSel = newCards.slice(0, allowance);
+  // interleave: mostly due first, sprinkle new
+  const q = [...due];
+  newSel.forEach((c, i) => {
+    const pos = Math.min(q.length, (i + 1) * 3);
+    q.splice(pos, 0, c);
+  });
+  return q;
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+const view = document.getElementById("view");
+const titleEl = document.getElementById("title");
+const headerActions = document.getElementById("header-actions");
+let state = { tab: "decks", session: null };
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  go(b.dataset.tab);
+});
+function go(tab) {
+  state.tab = tab; state.session = null;
+  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("active", b.dataset.tab === tab);
+  render();
+}
+
+function render() {
+  headerActions.innerHTML = "";
+  if (state.session) return renderStudy();
+  if (state.tab === "decks") return renderDecks();
+  if (state.tab === "add") return renderAdd();
+  if (state.tab === "browse") return renderBrowse();
+  if (state.tab === "stats") return renderStats();
+  if (state.tab === "settings") return renderSettings();
+}
+
+/* ---------- backup reminder ---------- */
+function backupBanner() {
+  if (!DB.cards.length) return "";
+  const dirty = DB.meta.dirty || 0;
+  const last = DB.meta.lastBackup;
+  const days = last ? (Date.now() - last) / 86400000 : Infinity;
+  const btn = `<button class="btn sm" onclick="exportData()">⤓ Back up</button>`;
+
+  // fresh & nothing new since last backup -> quiet confirmation line
+  if (last && dirty === 0) {
+    return `<div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:12px">✓ Backed up ${agoStr(last)}</div>`;
+  }
+  // decide urgency
+  const urgent = !last || days >= 2;
+  const text = !last
+    ? `Not backed up yet — save a copy so his progress is safe.`
+    : `${dirty} change${dirty>1?"s":""} since your last backup (${agoStr(last)}).`;
+  const bg = urgent ? "rgba(245,158,11,.13)" : "var(--surface)";
+  const bd = urgent ? "var(--amber)" : "var(--border)";
+  const icon = urgent ? "⚠️" : "💾";
+  return `<div class="card" style="background:${bg};border-color:${bd};margin-bottom:14px;display:flex;gap:12px;align-items:center;padding:13px 14px">
+    <div style="font-size:20px;line-height:1">${icon}</div>
+    <div class="grow" style="font-size:13.5px;line-height:1.35">${text}</div>
+    ${btn}
+  </div>`;
+}
+
+/* ---------- Decks ---------- */
+function renderDecks() {
+  titleEl.textContent = "Flashcards";
+  const ds = decks();
+  if (!ds.length) {
+    view.innerHTML = `<div class="empty"><div class="big">📚</div>
+      <p>No cards yet.</p>
+      <button class="btn primary" onclick="go('add')">➕ Add your first cards</button></div>`;
+    return;
+  }
+  const totalDue = ds.reduce((s,d)=>s+d.due,0);
+  const totalNew = ds.reduce((s,d)=>s+d.newToday,0);
+  let html = "";
+  if (totalDue + totalNew > 0) {
+    html += `<button class="btn primary" style="width:100%;padding:14px;margin-bottom:14px;font-size:15px"
+      onclick="startStudy(null)">▶︎ Study all due (${totalDue + totalNew})</button>`;
+  } else {
+    html += `<div class="card" style="text-align:center;margin-bottom:14px;color:var(--muted)">
+      🎉 All caught up! Nothing due right now.</div>`;
+  }
+  html += `<div class="card" style="padding:0">`;
+  for (const d of ds) {
+    const newC = `<span class="count ${d.newToday?'new':'zero'}">${d.newToday} new</span>`;
+    const dueC = `<span class="count ${d.due?'due':'zero'}">${d.due} due</span>`;
+    html += `<div class="deck" onclick="startStudy('${esc(d.name)}')">
+      <div class="grow">
+        <div class="name">${esc(d.name)}</div>
+        <div class="counts">${newC}${dueC}<span class="count zero">${d.total} total</span><span class="count zero">⏱ ${esc(d.label)}</span></div>
+      </div>
+      <span class="chev">›</span>
+    </div>`;
+  }
+  html += `</div>`;
+  view.innerHTML = backupBanner() + html;
+}
+
+window.startStudy = function(deck) {
+  let queue;
+  if (deck === null) {
+    queue = [];
+    for (const d of decks()) queue.push(...buildQueue(d.name));
+  } else {
+    queue = buildQueue(deck);
+  }
+  if (!queue.length) { toast("Nothing due in this deck"); return; }
+  state.session = {
+    deck, queue, total: queue.length, done: 0, revealed: false,
+    startedNew: new Set()
+  };
+  render();
+};
+
+/* ---------- Study ---------- */
+function renderStudy() {
+  const s = state.session;
+  titleEl.textContent = s.deck ? s.deck : "Studying";
+  headerActions.innerHTML = `<button class="btn ghost sm" onclick="endSession()">✕ End</button>`;
+
+  if (!s.queue.length) {
+    view.innerHTML = `<div class="empty"><div class="big">✅</div>
+      <p><b>${s.done}</b> cards reviewed. Nice work!</p>
+      <button class="btn primary" onclick="endSession()">Done</button></div>`;
+    save();
+    return;
+  }
+  const c = s.queue[0];
+  const pct = s.total ? Math.round((s.done / (s.done + s.queue.length)) * 100) : 0;
+  const tag = isNew(c) ? `<span class="pill" style="background:rgba(59,130,246,.16);color:#60a5fa">NEW</span>`
+                       : `<span class="pill">review</span>`;
+
+  let body = `<div class="study-wrap">
+    <div class="progress"><div style="width:${pct}%"></div></div>
+    <div class="row" style="justify-content:space-between;font-size:12px" class="muted">
+      <span class="muted">${s.queue.length} left</span>
+      <span class="muted">${s.done} done</span>
+    </div>
+    <div class="card flash" onclick="reveal()">
+      <div class="tag">${tag}</div>
+      <div class="front">${esc(c.front)}</div>`;
+  if (s.revealed) {
+    body += `<div class="divider"></div>
+      <div class="back">${esc(c.back)}</div>`;
+    if (c.extra) body += `<div class="extra">${esc(c.extra)}</div>`;
+  } else {
+    body += `<div class="hint">tap to reveal</div>`;
+  }
+  body += `</div>`;
+
+  if (s.revealed) {
+    body += `<div class="grade-btns">
+      <button class="g-again" onclick="answer(1)">Again<small>${previewInterval(c,1)}</small></button>
+      <button class="g-hard" onclick="answer(3)">Hard<small>${previewInterval(c,3)}</small></button>
+      <button class="g-good" onclick="answer(4)">Good<small>${previewInterval(c,4)}</small></button>
+      <button class="g-easy" onclick="answer(5)">Easy<small>${previewInterval(c,5)}</small></button>
+    </div>`;
+  } else {
+    body += `<button class="btn primary reveal-btn" onclick="reveal()">Show answer</button>`;
+  }
+  body += `</div>`;
+  view.innerHTML = body;
+}
+
+window.reveal = function() { if (state.session) { state.session.revealed = true; renderStudy(); } };
+window.answer = function(q) {
+  const s = state.session;
+  const c = s.queue.shift();
+  const wasNew = isNew(c);
+  grade(c, q);
+  if (wasNew) recordNewDone(c.deck);
+  s.done++;
+  s.revealed = false;
+  // Keep cards on short (learning) intervals cycling within this sitting so he
+  // actually re-sees them before the session ends. Sooner-due => sooner back.
+  if (c.interval <= SESSION_REQUEUE_MAX) {
+    const pos = c.interval <= 2 ? 3 : c.interval <= 10 ? 8 : 16;
+    s.queue.splice(Math.min(s.queue.length, pos), 0, c);
+  }
+  markDirty(1);
+  save();
+  renderStudy();
+};
+window.endSession = function() { state.session = null; go("decks"); };
+
+/* ---------- Add / Import ---------- */
+function renderAdd() {
+  titleEl.textContent = "Add cards";
+  const deckOptions = [...new Set(DB.cards.map(c=>c.deck))];
+  const datalist = deckOptions.map(d=>`<option value="${esc(d)}">`).join("");
+  view.innerHTML = `
+  <div class="seg" style="margin-bottom:16px">
+    <button class="active" id="seg-paste" onclick="addMode('paste')">📋 Paste / Import</button>
+    <button id="seg-one" onclick="addMode('one')">✏️ One card</button>
+  </div>
+  <div id="add-body"></div>`;
+  window._datalist = `<datalist id="decks">${datalist}</datalist>`;
+  addMode("paste");
+}
+
+window.addMode = function(mode) {
+  for (const id of ["seg-paste","seg-one"]) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("active", id === "seg-"+mode);
+  }
+  const body = document.getElementById("add-body");
+  if (mode === "one") {
+    body.innerHTML = `
+    <div class="card stack">
+      <div>
+        <label class="field">Deck</label>
+        <input id="o-deck" list="decks" placeholder="e.g. Vocabulary" value="Vocabulary">
+        ${window._datalist}
+      </div>
+      <div>
+        <label class="field">When does he need to know it? (sets recurrence)</label>
+        ${horizonSelectHtml("o-horizon", null)}
+      </div>
+      <div>
+        <label class="field">Front (prompt)</label>
+        <input id="o-front" placeholder="e.g. el perro">
+      </div>
+      <div>
+        <label class="field">Back (answer)</label>
+        <input id="o-back" placeholder="e.g. the dog">
+      </div>
+      <div>
+        <label class="field">Notes / example (optional)</label>
+        <input id="o-extra" placeholder="e.g. El perro es grande.">
+      </div>
+      <button class="btn primary" onclick="addOne()">Add card</button>
+    </div>`;
+  } else {
+    body.innerHTML = `
+    <div class="card stack">
+      <div>
+        <label class="field">Deck</label>
+        <input id="p-deck" list="decks" placeholder="e.g. Vocabulary" value="Vocabulary">
+        ${window._datalist}
+      </div>
+      <div>
+        <label class="field">When does he need to know it? (sets recurrence)</label>
+        ${horizonSelectHtml("p-horizon", null)}
+      </div>
+      <div>
+        <label class="field">Paste cards — one per line</label>
+        <textarea id="p-text" placeholder="hola = hello
+gracias = thank you
+el perro = the dog | El perro es grande.
+hablar (yo, present) = hablo"></textarea>
+      </div>
+      <button class="btn primary" onclick="importPaste()">Import</button>
+      <details>
+        <summary class="muted">Format help</summary>
+        <div class="muted" style="font-size:14px;margin-top:8px">
+          One card per line. Separate <b>front</b> and <b>back</b> with any of:
+          <code>=</code> &nbsp;<code>tab</code>&nbsp; <code>|</code> &nbsp;<code>,</code> &nbsp;<code> - </code> &nbsp;<code>:</code><br><br>
+          Add an optional example/note with a second <code>|</code>:<br>
+          <code>el perro = the dog | El perro es grande.</code><br><br>
+          For conjugations, just put the cue on the front:<br>
+          <code>hablar (yo, present) = hablo</code><br>
+          <code>ser (él, preterite) = fue</code><br><br>
+          Blank lines and lines starting with <code>#</code> are ignored.
+        </div>
+      </details>
+    </div>`;
+  }
+};
+
+function applyHorizon(deck, selectId) {
+  ensureDeckCfg(deck);
+  const v = val(selectId);
+  if (v && v !== "keep") setDeckHorizon(deck, parseFloat(v));
+}
+
+window.addOne = function() {
+  const deck = val("o-deck") || "Default";
+  const front = val("o-front"), back = val("o-back");
+  if (!front || !back) { toast("Front and back required"); return; }
+  applyHorizon(deck, "o-horizon");
+  DB.cards.push(newCard(deck, front, back, val("o-extra")));
+  markDirty(1);
+  save();
+  setVal("o-front",""); setVal("o-back",""); setVal("o-extra","");
+  document.getElementById("o-front").focus();
+  toast("Card added ✓");
+};
+
+const SEPARATORS = ["\t", " = ", "=", " | ", "|", " :: ", " : ", " - ", " — ", ":", ","];
+function splitLine(line) {
+  // returns [front, back, extra] or null
+  // first split off an extra after a second pipe if present
+  let extra = "";
+  // try pipe-with-extra: front <sep> back | extra
+  for (const sep of SEPARATORS) {
+    const idx = line.indexOf(sep);
+    if (idx > 0) {
+      let front = line.slice(0, idx).trim();
+      let rest = line.slice(idx + sep.length).trim();
+      // pull trailing | extra from rest
+      const pi = rest.indexOf("|");
+      if (pi > -1 && sep !== "|" && sep !== " | ") {
+        extra = rest.slice(pi+1).trim();
+        rest = rest.slice(0, pi).trim();
+      }
+      if (front && rest) return [front, rest, extra];
+    }
+  }
+  return null;
+}
+
+window.importPaste = function() {
+  const deck = val("p-deck") || "Default";
+  const text = val("p-text");
+  if (!text.trim()) { toast("Nothing to import"); return; }
+  applyHorizon(deck, "p-horizon");
+  const lines = text.split("\n");
+  let added = 0, skipped = 0;
+  for (let raw of lines) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const parts = splitLine(line);
+    if (!parts) { skipped++; continue; }
+    DB.cards.push(newCard(deck, parts[0], parts[1], parts[2]));
+    added++;
+  }
+  if (added) markDirty(added);
+  save();
+  setVal("p-text","");
+  toast(`Imported ${added} card${added!==1?"s":""}${skipped?` · ${skipped} skipped`:""}`);
+  if (added) go("decks");
+};
+
+/* ---------- Browse ---------- */
+let browseFilter = { deck: "all", q: "" };
+function renderBrowse() {
+  titleEl.textContent = "Browse";
+  const deckNames = [...new Set(DB.cards.map(c=>c.deck))].sort();
+  headerActions.innerHTML = DB.cards.length
+    ? `<button class="btn ghost sm" onclick="exportData()">⤓ Export</button>` : "";
+  let cards = DB.cards.slice();
+  if (browseFilter.deck !== "all") cards = cards.filter(c=>c.deck===browseFilter.deck);
+  if (browseFilter.q) {
+    const q = browseFilter.q.toLowerCase();
+    cards = cards.filter(c => (c.front+" "+c.back+" "+c.extra).toLowerCase().includes(q));
+  }
+  cards.sort((a,b)=>b.created-a.created);
+
+  let head = `<div class="stack" style="margin-bottom:14px">
+    <input id="b-search" placeholder="🔍 Search cards…" value="${esc(browseFilter.q)}"
+      oninput="browseFilter.q=this.value;renderBrowseList()">
+    <select id="b-deck" onchange="browseFilter.deck=this.value;renderBrowse()">
+      <option value="all"${browseFilter.deck==='all'?' selected':''}>All decks (${DB.cards.length})</option>
+      ${deckNames.map(d=>`<option value="${esc(d)}"${browseFilter.deck===d?' selected':''}>${esc(d)} (${DB.cards.filter(c=>c.deck===d).length})</option>`).join("")}
+    </select>
+  </div>
+  <div id="browse-list"></div>`;
+  view.innerHTML = head;
+  renderBrowseListImpl(cards);
+}
+window.renderBrowseList = function() {
+  let cards = DB.cards.slice();
+  if (browseFilter.deck !== "all") cards = cards.filter(c=>c.deck===browseFilter.deck);
+  if (browseFilter.q) {
+    const q = browseFilter.q.toLowerCase();
+    cards = cards.filter(c => (c.front+" "+c.back+" "+c.extra).toLowerCase().includes(q));
+  }
+  cards.sort((a,b)=>b.created-a.created);
+  renderBrowseListImpl(cards);
+};
+function renderBrowseListImpl(cards) {
+  const list = document.getElementById("browse-list");
+  if (!cards.length) {
+    list.innerHTML = `<div class="empty"><div class="big">🔍</div><p>No cards found.</p></div>`;
+    return;
+  }
+  let html = `<div class="card" style="padding:0">`;
+  for (const c of cards) {
+    const status = isNew(c) ? `<span class="pill" style="background:rgba(59,130,246,.16);color:#60a5fa">new</span>`
+      : isDue(c) ? `<span class="pill" style="background:rgba(34,197,94,.16);color:#4ade80">due</span>`
+      : `<span class="pill">${fmtMin(c.interval)}</span>`;
+    html += `<div class="browse-card">
+      <div class="grow">
+        <div class="bf">${esc(c.front)}</div>
+        <div class="bb">${esc(c.back)}${c.extra?` · <i>${esc(c.extra)}</i>`:""}</div>
+        <div class="meta">${esc(c.deck)} · ${status.replace(/<[^>]+>/g,(m)=>m)} ${c.lapses?`· ${c.lapses} lapse${c.lapses>1?'s':''}`:''}</div>
+      </div>
+      <button class="btn icon ghost sm" title="Edit" onclick="editCard('${c.id}')">✏️</button>
+      <button class="btn icon ghost sm" title="Delete" onclick="delCard('${c.id}')">🗑️</button>
+    </div>`;
+  }
+  html += `</div>`;
+  list.innerHTML = html;
+}
+
+window.delCard = function(id) {
+  const c = DB.cards.find(x=>x.id===id);
+  if (!c) return;
+  if (!confirm(`Delete card?\n\n${c.front} → ${c.back}`)) return;
+  DB.cards = DB.cards.filter(x=>x.id!==id);
+  markDirty(1); save(); renderBrowse(); toast("Deleted");
+};
+
+window.editCard = function(id) {
+  const c = DB.cards.find(x=>x.id===id);
+  if (!c) return;
+  const bg = document.createElement("div");
+  bg.className = "modal-bg";
+  bg.innerHTML = `<div class="card modal stack">
+    <h3 style="margin:0">Edit card</h3>
+    <div><label class="field">Deck</label><input id="e-deck" value="${esc(c.deck)}"></div>
+    <div><label class="field">Front</label><input id="e-front" value="${esc(c.front)}"></div>
+    <div><label class="field">Back</label><input id="e-back" value="${esc(c.back)}"></div>
+    <div><label class="field">Notes</label><input id="e-extra" value="${esc(c.extra)}"></div>
+    <div class="row">
+      <button class="btn grow" onclick="this.closest('.modal-bg').remove()">Cancel</button>
+      <button class="btn primary grow" id="e-save">Save</button>
+    </div>
+    <button class="btn ghost sm" id="e-reset" style="color:var(--amber)">↺ Reset progress (treat as new)</button>
+  </div>`;
+  bg.addEventListener("click", e => { if (e.target === bg) bg.remove(); });
+  document.body.appendChild(bg);
+  bg.querySelector("#e-save").onclick = () => {
+    c.deck = (document.getElementById("e-deck").value.trim()||"Default");
+    c.front = document.getElementById("e-front").value.trim();
+    c.back = document.getElementById("e-back").value.trim();
+    c.extra = document.getElementById("e-extra").value.trim();
+    markDirty(1); save(); bg.remove(); renderBrowse(); toast("Saved");
+  };
+  bg.querySelector("#e-reset").onclick = () => {
+    c.ef=2.5; c.interval=0; c.step=0; c.graduated=false; c.reps=0; c.lapses=0; c.seen=0; c.due=Date.now();
+    markDirty(1); save(); bg.remove(); renderBrowse(); toast("Progress reset");
+  };
+};
+
+/* ---------- Settings / Schedule ---------- */
+function renderSettings() {
+  titleEl.textContent = "Schedule";
+  const deckNames = [...new Set(DB.cards.map(c=>c.deck))].sort();
+  let html = `<div class="card stack" style="margin-bottom:16px">
+    <div>
+      <b>How spacing works</b>
+      <p class="muted" style="font-size:14px;margin:6px 0 0">
+        Each deck has a <b>retention window</b> — how long until he needs to know it.
+        From that, the app builds a recurrence ladder: cards he misses come back fast
+        (minutes), cards he knows space out toward the window. A short window (a test in
+        2 days) keeps everything cycling in minutes&rarr;hours; a long window spaces out to days.
+      </p>
+    </div>
+    <div>
+      <label class="field">Default window for new decks</label>
+      <select id="set-default" onchange="setDefaultHorizon(this.value)">
+        ${HORIZON_CHOICES.map(([d,l])=>`<option value="${d}"${DB.settings.defaultHorizonDays==d?' selected':''}>${l}</option>`).join("")}
+      </select>
+    </div>
+  </div>`;
+
+  if (!deckNames.length) {
+    html += `<div class="empty"><div class="big">⚙️</div><p>Add some cards and your decks will show up here to schedule.</p></div>`;
+    view.innerHTML = html; return;
+  }
+
+  html += `<div class="card" style="padding:0">`;
+  for (const name of deckNames) {
+    const cfg = ensureDeckCfg(name);
+    const exam = cfg.examDate ? new Date(cfg.examDate).toLocaleDateString() : null;
+    html += `<div class="deck" onclick="editSchedule('${esc(name)}')">
+      <div class="grow">
+        <div class="name">${esc(name)}</div>
+        <div class="counts" style="flex-wrap:wrap">
+          <span class="count zero">⏱ ${esc(cfg.label)}</span>
+          <span class="count zero">steps: ${durList(cfg.steps)}</span>
+          <span class="count zero">max ${fmtMin(cfg.cap)}</span>
+          ${exam?`<span class="count due">exam ${esc(exam)}</span>`:""}
+        </div>
+      </div>
+      <span class="chev">›</span>
+    </div>`;
+  }
+  html += `</div>`;
+  view.innerHTML = html;
+}
+window.setDefaultHorizon = function(v) { DB.settings.defaultHorizonDays = parseFloat(v); save(); };
+
+window.editSchedule = function(name) {
+  const cfg = ensureDeckCfg(name);
+  const bg = document.createElement("div");
+  bg.className = "modal-bg";
+  bg.innerHTML = `<div class="card modal stack" style="max-height:88vh;overflow:auto">
+    <h3 style="margin:0">⏱ ${esc(name)} schedule</h3>
+    <div>
+      <label class="field">When does he need to know this?</label>
+      <select id="sc-horizon">
+        <option value="keep">— keep custom —</option>
+        ${HORIZON_CHOICES.map(([d,l])=>`<option value="${d}"${cfg.horizonDays==d?' selected':''}>${l}</option>`).join("")}
+      </select>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Picking one rebuilds the steps below automatically.</p>
+    </div>
+    <div>
+      <label class="field">Exam date (optional — nothing is scheduled past it)</label>
+      <input type="date" id="sc-exam" value="${cfg.examDate?toDateInput(cfg.examDate):''}">
+    </div>
+    <details>
+      <summary class="muted">Advanced — fine-tune manually</summary>
+      <div class="stack" style="margin-top:10px">
+        <div>
+          <label class="field">Recurrence steps (comma-separated)</label>
+          <input id="sc-steps" value="${durList(cfg.steps)}">
+          <p class="muted" style="font-size:13px;margin:5px 0 0">Use units: <code>m</code> min, <code>h</code> hour, <code>d</code> day, <code>w</code> week. e.g. <code>1m, 10m, 1h, 6h</code></p>
+        </div>
+        <div>
+          <label class="field">Max interval (cap)</label>
+          <input id="sc-cap" value="${fmtMin(cfg.cap)}">
+        </div>
+        <div>
+          <label class="field">New cards introduced per day</label>
+          <input id="sc-new" value="${cfg.newPerDay}">
+        </div>
+      </div>
+    </details>
+    <div class="row">
+      <button class="btn grow" onclick="this.closest('.modal-bg').remove()">Cancel</button>
+      <button class="btn primary grow" id="sc-save">Save</button>
+    </div>
+  </div>`;
+  bg.addEventListener("click", e => { if (e.target === bg) bg.remove(); });
+  document.body.appendChild(bg);
+
+  // When a horizon preset is chosen, refresh the advanced fields live.
+  bg.querySelector("#sc-horizon").addEventListener("change", function() {
+    if (this.value === "keep") return;
+    const s = scheduleFromHorizon(parseFloat(this.value));
+    bg.querySelector("#sc-steps").value = durList(s.steps);
+    bg.querySelector("#sc-cap").value = fmtMin(s.cap);
+    bg.querySelector("#sc-new").value = s.newPerDay;
+  });
+
+  bg.querySelector("#sc-save").onclick = () => {
+    const hv = bg.querySelector("#sc-horizon").value;
+    if (hv !== "keep") setDeckHorizon(name, parseFloat(hv));
+    // advanced overrides (parsed from whatever is in the fields)
+    const steps = bg.querySelector("#sc-steps").value.split(",")
+      .map(s => parseDur(s)).filter(v => v != null && v > 0);
+    if (steps.length) cfg.steps = steps;
+    const cap = parseDur(bg.querySelector("#sc-cap").value);
+    if (cap) cfg.cap = cap;
+    const np = parseInt(bg.querySelector("#sc-new").value, 10);
+    if (!isNaN(np) && np > 0) cfg.newPerDay = np;
+    const exam = bg.querySelector("#sc-exam").value;
+    cfg.examDate = exam ? new Date(exam + "T23:59:00").getTime() : null;
+    if (hv === "keep") cfg.label = "Custom";
+    save(); bg.remove(); renderSettings(); toast("Schedule saved");
+  };
+};
+
+/* ---------- Stats ---------- */
+function renderStats() {
+  titleEl.textContent = "Stats";
+  headerActions.innerHTML = DB.cards.length
+    ? `<button class="btn ghost sm" onclick="exportData()">⤓ Export</button>` : "";
+  const total = DB.cards.length;
+  const newC = DB.cards.filter(isNew).length;
+  const dueC = DB.cards.filter(isDue).length;
+  const learned = DB.cards.filter(c=>c.graduated || (c.seen||0)>=2).length;
+  const mature = DB.cards.filter(c=>c.interval>=7*1440).length; // 7+ day interval
+  const reviews = DB.cards.reduce((s,c)=>s+(c.seen||0),0);
+  const lapses = DB.cards.reduce((s,c)=>s+(c.lapses||0),0);
+
+  // hardest cards (most lapses)
+  const hardest = DB.cards.filter(c=>c.lapses>0).sort((a,b)=>b.lapses-a.lapses).slice(0,5);
+
+  let html = `<div class="stat-grid" style="margin-bottom:16px">
+    <div class="stat"><div class="n">${total}</div><div class="l">Total cards</div></div>
+    <div class="stat"><div class="n" style="color:var(--green)">${learned}</div><div class="l">Learned (2+ reviews)</div></div>
+    <div class="stat"><div class="n" style="color:var(--accent)">${mature}</div><div class="l">Mature (7d+)</div></div>
+    <div class="stat"><div class="n">${reviews}</div><div class="l">Total reviews</div></div>
+    <div class="stat"><div class="n" style="color:var(--accent)">${newC}</div><div class="l">Still new</div></div>
+    <div class="stat"><div class="n" style="color:var(--amber)">${dueC}</div><div class="l">Due now</div></div>
+  </div>`;
+
+  if (total) {
+    const pct = Math.round((learned/total)*100);
+    html += `<div class="card" style="margin-bottom:16px">
+      <div class="row" style="justify-content:space-between"><b>Mastery</b><span class="muted">${pct}%</span></div>
+      <div class="progress" style="margin-top:10px"><div style="width:${pct}%;background:var(--green)"></div></div>
+    </div>`;
+  }
+
+  if (hardest.length) {
+    html += `<div class="card"><b>🔥 Trickiest cards</b><div style="margin-top:6px">`;
+    for (const c of hardest) {
+      html += `<div class="browse-card" style="padding:10px 0;border-color:var(--border)">
+        <div class="grow"><div class="bf">${esc(c.front)} <span class="muted" style="font-weight:400">→ ${esc(c.back)}</span></div>
+        <div class="meta">${c.lapses} lapse${c.lapses>1?'s':''} · ${esc(c.deck)}</div></div></div>`;
+    }
+    html += `</div></div>`;
+  }
+
+  const lastBk = DB.meta.lastBackup;
+  const bkLine = lastBk
+    ? `Last backup ${agoStr(lastBk)}${(DB.meta.dirty||0)?` · ${DB.meta.dirty} change${DB.meta.dirty>1?"s":""} since`:" · up to date"}`
+    : `No backup saved yet`;
+  html += `<div class="card" style="margin-top:16px">
+    <b>Backup & restore</b>
+    <p class="muted" style="font-size:14px;margin:8px 0 4px">Your cards live in this browser only. Export a backup file you can re-import on another device.</p>
+    <p style="font-size:13px;margin:0 0 12px;color:${lastBk&&!(DB.meta.dirty||0)?'var(--muted)':'var(--amber)'}">${lastBk&&!(DB.meta.dirty||0)?'✓ ':'⚠️ '}${bkLine}</p>
+    <div class="row">
+      <button class="btn grow" onclick="exportData()">⤓ Export backup</button>
+      <button class="btn grow" onclick="document.getElementById('import-file').click()">⤒ Import backup</button>
+    </div>
+    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(this)">
+  </div>`;
+
+  if (total) {
+    html += `<button class="btn ghost sm" style="margin-top:20px;color:var(--red);width:100%" onclick="wipe()">Delete all data</button>`;
+  }
+  view.innerHTML = html;
+}
+
+/* ---------- import/export ---------- */
+window.exportData = function() {
+  DB.meta.lastBackup = Date.now();
+  DB.meta.dirty = 0;
+  save();
+  const blob = new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `flashcards-backup-${todayStr()}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  toast("Backup downloaded ✓");
+  if (state.tab === "decks" && !state.session) render(); // refresh the reminder
+};
+window.importData = function(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data.cards || !Array.isArray(data.cards)) throw new Error("bad file");
+      if (confirm(`Import ${data.cards.length} cards? This replaces your current cards.`)) {
+        DB = migrate(data);
+        DB.meta.lastBackup = Date.now(); DB.meta.dirty = 0; // current state == this file
+        save(); go("decks"); toast("Backup restored");
+      }
+    } catch (e) { toast("Couldn't read that file"); }
+  };
+  reader.readAsText(file);
+};
+window.wipe = function() {
+  if (!confirm("Delete ALL cards and progress? This cannot be undone.")) return;
+  if (!confirm("Really delete everything?")) return;
+  DB = { cards: [], meta: { created: Date.now(), dirty: 0 }, daily: {}, decks: {},
+         settings: { defaultHorizonDays: DEFAULT_HORIZON_DAYS }, version: 2 };
+  save(); go("decks"); toast("All data deleted");
+};
+
+/* ---------- utils ---------- */
+function val(id){ const e=document.getElementById(id); return e?e.value.trim():""; }
+function setVal(id,v){ const e=document.getElementById(id); if(e) e.value=v; }
+
+seedIfFresh();
+render();
+</script>
+</body>
+</html>
